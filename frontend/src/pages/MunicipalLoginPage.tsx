@@ -89,7 +89,7 @@ export function MunicipalLoginPage() {
             to="/login/citizen"
             className="text-xs font-semibold text-[#1D4ED8] hover:underline"
           >
-            Citizen Portal Login →
+            {t('Citizen Portal Login →')}
           </Link>
         </div>
       </header>
@@ -113,7 +113,7 @@ export function MunicipalLoginPage() {
                 <ShieldCheck className="h-5 w-5 text-emerald-300" />
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
-                Authorized city engineers, ward supervisors, and department dispatchers.
+                {t('Authorized city engineers, ward supervisors, and department dispatchers.')}
               </p>
             </div>
 
@@ -231,7 +231,7 @@ export function MunicipalLoginPage() {
                 ) : (
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Official Email or Badge ID <span className="text-rose-600">*</span>
+                      {t('Official Email or Badge ID')} <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
@@ -246,7 +246,7 @@ export function MunicipalLoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Password <span className="text-rose-600">*</span>
+                    {t('Password')} <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="password"
@@ -266,12 +266,12 @@ export function MunicipalLoginPage() {
                   {mode === 'login' ? (
                     <>
                       <ShieldCheck className="h-4 w-4" />
-                      {loading ? 'Verifying...' : 'Sign In to Municipal Command'}
+                      {loading ? t('Verifying...') : t('Sign In to Municipal Command')}
                     </>
                   ) : (
                     <>
                       <UserPlus className="h-4 w-4" />
-                      {loading ? 'Registering...' : 'Register & Enter Command'}
+                      {loading ? t('Registering...') : t('Register & Enter Command')}
                     </>
                   )}
                 </button>
@@ -284,7 +284,7 @@ export function MunicipalLoginPage() {
                   disabled={loading}
                   className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-bold text-[#0B2545] hover:bg-slate-100 transition"
                 >
-                  Quick Demo Officer Access (MC-BLR-001)
+                  {t('Quick Demo Officer Access')} (MC-BLR-001)
                 </button>
                 <p className="text-center text-[11px] text-slate-500">
                   Demo: <code className="text-[#0B2545] font-semibold">officer@vision4roads.gov</code> /{' '}

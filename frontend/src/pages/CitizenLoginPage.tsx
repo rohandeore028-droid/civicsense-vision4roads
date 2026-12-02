@@ -71,7 +71,7 @@ export function CitizenLoginPage() {
             to="/login/municipal"
             className="text-xs font-semibold text-[#1D4ED8] hover:underline"
           >
-            Municipal Officer Login →
+            {t('Municipal Officer Login →')}
           </Link>
         </div>
       </header>
@@ -95,7 +95,7 @@ export function CitizenLoginPage() {
                 <ShieldCheck className="h-5 w-5 text-amber-300" />
               </div>
               <p className="mt-0.5 text-xs text-slate-300">
-                Lodge civic grievances, pin ward locations, and track official resolution.
+                {t('Lodge civic grievances, pin ward locations, and track official resolution.')}
               </p>
             </div>
 
@@ -142,7 +142,7 @@ export function CitizenLoginPage() {
                   <>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Full Name <span className="text-rose-600">*</span>
+                        {t('Full Name')} <span className="text-rose-600">*</span>
                       </label>
                       <input
                         type="text"
@@ -156,7 +156,7 @@ export function CitizenLoginPage() {
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Mobile Number
+                          {t('Mobile Number')}
                         </label>
                         <input
                           type="tel"
@@ -168,7 +168,7 @@ export function CitizenLoginPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Municipal Ward
+                          {t('Municipal Ward')}
                         </label>
                         <input
                           type="text"
@@ -184,7 +184,7 @@ export function CitizenLoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Email or Mobile Number <span className="text-rose-600">*</span>
+                    {t('Email or Mobile Number')} <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -198,7 +198,7 @@ export function CitizenLoginPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Password <span className="text-rose-600">*</span>
+                    {t('Password')} <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="password"
@@ -218,12 +218,12 @@ export function CitizenLoginPage() {
                   {mode === 'login' ? (
                     <>
                       <LogIn className="h-4 w-4" />
-                      {loading ? 'Signing in...' : 'Sign In to Citizen Portal'}
+                      {loading ? t('Signing in...') : t('Sign In to Citizen Portal')}
                     </>
                   ) : (
                     <>
                       <UserPlus className="h-4 w-4" />
-                      {loading ? 'Creating account...' : 'Register & Continue'}
+                      {loading ? t('Creating account...') : t('Register & Continue')}
                     </>
                   )}
                 </button>
@@ -236,10 +236,10 @@ export function CitizenLoginPage() {
                   disabled={loading}
                   className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-bold text-[#0B2545] hover:bg-slate-100 transition"
                 >
-                  Quick Demo Access (citizen@vision4roads.local)
+                  {t('Quick Demo Access')} (citizen@vision4roads.local)
                 </button>
                 <p className="text-center text-[11px] text-slate-500">
-                  Demo Password: <code className="text-[#0B2545] font-semibold">citizen123</code>
+                  {t('Demo Password')}: <code className="text-[#0B2545] font-semibold">citizen123</code>
                 </p>
               </div>
             </div>
