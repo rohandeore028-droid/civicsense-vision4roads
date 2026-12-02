@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --font-scale-global: 1;
+  --font-scale-header: 1;
+  --font-scale-main: 1;
+  --font-scale-sidebar: 1;
+  --font-scale-footer: 1;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F3F6FA;
+    color: #0F172A;
+  }
+
+  code,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Per-section font scaling variables */
+header {
+  --section-scale: var(--font-scale-header, 1);
+}
+main {
+  --section-scale: var(--font-scale-main, 1);
+}
+aside {
+  --section-scale: var(--font-scale-sidebar, 1);
+}
+footer {
+  --section-scale: var(--font-scale-footer, 1);
+}
+
+/* Scale Tailwind text utilities smoothly per-section + globally */
+.text-xs { font-size: calc(0.75rem * var(--section-scale, 1)) !important; }
+.text-sm { font-size: calc(0.875rem * var(--section-scale, 1)) !important; }
+.text-base { font-size: calc(1rem * var(--section-scale, 1)) !important; }
+.text-lg { font-size: calc(1.125rem * var(--section-scale, 1)) !important; }
+.text-xl { font-size: calc(1.25rem * var(--section-scale, 1)) !important; }
+.text-2xl { font-size: calc(1.5rem * var(--section-scale, 1)) !important; }
+.text-3xl { font-size: calc(1.875rem * var(--section-scale, 1)) !important; }
+.text-4xl { font-size: calc(2.25rem * var(--section-scale, 1)) !important; }
+.text-\[10px\] { font-size: calc(10px * var(--font-scale-global, 1) * var(--section-scale, 1)) !important; }
+.text-\[11px\] { font-size: calc(11px * var(--font-scale-global, 1) * var(--section-scale, 1)) !important; }
+
+/* Official Government Portal Leaflet popup styling */
+.leaflet-popup-content-wrapper {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-radius: 10px !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 12px 28px rgba(11, 37, 69, 0.18) !important;
+  padding: 2px !important;
+}
+
+.leaflet-popup-tip {
+  background-color: #FFFFFF !important;
+}
+
+.leaflet-popup-close-button {
+  color: #475569 !important;
+}
+
+/* Reliable Dark GIS tile styling over OpenStreetMap */
+.v4r-dark-gis-tiles {
+  filter: invert(100%) hue-rotate(195deg) brightness(88%) contrast(95%) saturate(55%);
+}

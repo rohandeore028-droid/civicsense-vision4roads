@@ -1,0 +1,449 @@
+{
+  "users": [
+    {
+      "id": "usr-citizen-1",
+      "role": "citizen",
+      "name": "Aarav Sharma",
+      "email": "citizen@vision4roads.local",
+      "phone": "+91 98765 43210",
+      "ward": "Ward 14 - Indiranagar",
+      "passwordHash": "$2a$10$J2NlFj74z8JK./OfokYb..A8omkk6oTjoGrhjt12RdakcZRB44MNy",
+      "createdAt": "2026-11-28T09:00:00.000Z"
+    },
+    {
+      "id": "usr-municipal-1",
+      "role": "municipal",
+      "name": "Officer Priya Nair",
+      "email": "officer@vision4roads.gov",
+      "badgeId": "MC-2026-041",
+      "department": "Central Civic Command",
+      "passwordHash": "$2a$10$nVv6O3DnkM.hTVpjZE98Zu5B9JZ/tg30U7yOvjD9yMld5QkULIx/S",
+      "createdAt": "2026-11-25T08:00:00.000Z",
+      "phone": "+91 98450 11223"
+    },
+    {
+      "id": "usr-citizen-1796156918195",
+      "role": "citizen",
+      "name": "Rohan Deore",
+      "email": "rohandeore028@gmail.com",
+      "phone": "7226060982",
+      "ward": "GOTTIGERE",
+      "passwordHash": "$2a$10$Cp/lJlN5Yeg8i0jwHrhrzuXr2WMzagDwMWNj1pdcynpVrGr.aOdNu",
+      "createdAt": "2026-12-01T20:28:38.365Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "V4R-2026-1006",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.8044,
+      "priorityScore": 28,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.8044,
+          "bbox": [
+            2,
+            319.8,
+            391.5,
+            465.7
+          ],
+          "norm_bbox": [
+            0.0042,
+            0.4997,
+            0.8157,
+            0.7277
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796222777729_xd2yf5.jpeg",
+      "location": "GPS Pin (12.87293, 77.57822)",
+      "ward": "Nearest Ward (12.873, 77.578)",
+      "coordinates": {
+        "lat": 12.872925,
+        "lng": 77.578219,
+        "accuracy": 113
+      },
+      "description": "",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0,
+        "tags": []
+      },
+      "status": "Submitted",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T14:46:48.331Z",
+      "updatedAt": "2026-12-02T14:46:48.331Z"
+    },
+    {
+      "id": "V4R-2026-1005",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.4848,
+      "priorityScore": 22,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.4848,
+          "bbox": [
+            290.4,
+            386.1,
+            430.2,
+            479.4
+          ],
+          "norm_bbox": [
+            0.4552,
+            0.8043,
+            0.6742,
+            0.9988
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        },
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.4444,
+          "bbox": [
+            208.2,
+            63.8,
+            636.9,
+            479.1
+          ],
+          "norm_bbox": [
+            0.3264,
+            0.133,
+            0.9982,
+            0.9981
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796222760280_29qg0a.jpeg",
+      "location": "Kothnur Lake View Layout, Bengaluru, Karnataka, 560062",
+      "ward": "Konanakunte Ward (Bengaluru)",
+      "coordinates": {
+        "lat": 12.872923,
+        "lng": 77.578175,
+        "accuracy": 121
+      },
+      "description": "",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0,
+        "tags": []
+      },
+      "status": "Submitted",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T14:46:05.498Z",
+      "updatedAt": "2026-12-02T14:46:05.498Z"
+    },
+    {
+      "id": "V4R-2026-1004",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.6291,
+      "priorityScore": 24,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.6291,
+          "bbox": [
+            672.3,
+            563.6,
+            1279.6,
+            835.7
+          ],
+          "norm_bbox": [
+            0.5252,
+            0.6725,
+            0.9997,
+            0.9972
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796222740920_6hsc8v.jpg",
+      "location": "Kothnur Lake View Layout, Bengaluru, Karnataka, 560062",
+      "ward": "Konanakunte Ward (Bengaluru)",
+      "coordinates": {
+        "lat": 12.872923,
+        "lng": 77.578175,
+        "accuracy": 121
+      },
+      "description": "",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0,
+        "tags": []
+      },
+      "status": "Submitted",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T14:45:48.869Z",
+      "updatedAt": "2026-12-02T14:45:48.869Z"
+    },
+    {
+      "id": "V4R-2026-1003",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.7624,
+      "priorityScore": 28,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.7624,
+          "bbox": [
+            192,
+            612.2,
+            727.3,
+            827.3
+          ],
+          "norm_bbox": [
+            0.2,
+            0.4783,
+            0.7576,
+            0.6463
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796222453271_l33pys.jpg",
+      "location": "Kothnur Lake View Layout, Bengaluru, Karnataka, 560062",
+      "ward": "Konanakunte Ward (Bengaluru)",
+      "coordinates": {
+        "lat": 12.872917,
+        "lng": 77.57816,
+        "accuracy": 117
+      },
+      "description": "",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0,
+        "tags": []
+      },
+      "status": "Submitted",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T14:41:06.188Z",
+      "updatedAt": "2026-12-02T14:41:06.188Z"
+    },
+    {
+      "id": "V4R-2026-1002",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.4848,
+      "priorityScore": 22,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.4848,
+          "bbox": [
+            290.4,
+            386.1,
+            430.2,
+            479.4
+          ],
+          "norm_bbox": [
+            0.4552,
+            0.8043,
+            0.6742,
+            0.9988
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        },
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.4444,
+          "bbox": [
+            208.2,
+            63.8,
+            636.9,
+            479.1
+          ],
+          "norm_bbox": [
+            0.3264,
+            0.133,
+            0.9982,
+            0.9981
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796206125092_kbstg7.jpeg",
+      "location": "80 Feet Road, Brookes Haven Layout, Bengaluru, Karnataka, 560062",
+      "ward": "Konanakunte Ward (Bengaluru)",
+      "coordinates": {
+        "lat": 12.872105,
+        "lng": 77.576301,
+        "accuracy": 84
+      },
+      "description": "",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0,
+        "tags": []
+      },
+      "status": "Submitted",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T10:09:02.208Z",
+      "updatedAt": "2026-12-02T10:09:02.208Z"
+    },
+    {
+      "id": "V4R-2026-1001",
+      "citizenId": "usr-citizen-1",
+      "citizenName": "Aarav Sharma",
+      "citizenEmail": "citizen@vision4roads.local",
+      "citizenPhone": "+91 98765 43210",
+      "primaryClassId": 5,
+      "primaryClassName": "Littering/Garbage on Public Places",
+      "confidence": 0.8044,
+      "priorityScore": 28,
+      "severity": "Low",
+      "needsManualInspection": false,
+      "classificationSource": "yolo",
+      "conflictNote": "",
+      "department": "Sanitation & Waste Management",
+      "detections": [
+        {
+          "class_id": 5,
+          "class_name": "Littering/Garbage on Public Places",
+          "confidence": 0.8044,
+          "bbox": [
+            2,
+            319.8,
+            391.5,
+            465.7
+          ],
+          "norm_bbox": [
+            0.0042,
+            0.4997,
+            0.8157,
+            0.7277
+          ],
+          "department": "Sanitation & Waste Management",
+          "severity": "Low",
+          "slaHours": 24,
+          "color": "#84cc16"
+        }
+      ],
+      "imageUrl": "/uploads/civic_1796204594995_ihrq2j.jpeg",
+      "location": "Brookes Haven Layout, Bengaluru, Karnataka, 560062",
+      "ward": "Konanakunte Ward (Bengaluru)",
+      "coordinates": {
+        "lat": 12.871769,
+        "lng": 77.57668,
+        "accuracy": 78
+      },
+      "description": "garbage",
+      "descriptionNlp": {
+        "detectedLanguage": "English (India)",
+        "languageCode": "en-IN",
+        "script": "Latin",
+        "confidence": 0.88,
+        "tags": [
+          "Sanitation / Waste"
+        ]
+      },
+      "status": "Resolved",
+      "assignedTo": "",
+      "municipalNotes": "",
+      "modelMode": "yolo",
+      "createdAt": "2026-12-02T09:43:31.665Z",
+      "updatedAt": "2026-12-02T10:10:57.078Z",
+      "resolvedImageUrl": null,
+      "resolvedAt": null
+    }
+  ]
+}
