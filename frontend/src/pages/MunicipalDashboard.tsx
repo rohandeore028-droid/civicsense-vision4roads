@@ -302,7 +302,7 @@ export function MunicipalDashboard() {
                   }`}
                 >
                   {leftOpen ? <PanelLeftClose className="h-3.5 w-3.5" /> : <PanelLeftOpen className="h-3.5 w-3.5" />}
-                  Grievances
+                  {t('Grievances')}
                 </button>
                 <button
                   type="button"
@@ -314,7 +314,7 @@ export function MunicipalDashboard() {
                   }`}
                 >
                   {rightOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
-                  Telemetry
+                  {t('Telemetry')}
                 </button>
               </div>
             )}
@@ -360,13 +360,13 @@ export function MunicipalDashboard() {
               {notifOpen && (
                 <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-xl z-40">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                    <span className="text-xs font-bold text-[#0B2545]">Priority Alerts</span>
+                    <span className="text-xs font-bold text-[#0B2545]">{t('Priority Alerts')}</span>
                     <button
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       className="text-[11px] font-medium text-slate-500 hover:text-slate-900"
                     >
-                      Close
+                      {t('Close')}
                     </button>
                   </div>
                   <div className="mt-2 space-y-2 max-h-60 overflow-y-auto">
@@ -409,7 +409,7 @@ export function MunicipalDashboard() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t('Sign Out')}</span>
             </button>
           </div>
         </div>
@@ -425,7 +425,7 @@ export function MunicipalDashboard() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 text-[#EA580C]" />
-                    Live Civic Grievances
+                    {t('Live Civic Grievances')}
                   </h2>
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-[11px] font-bold text-[#1D4ED8]">{reports.length}</span>
@@ -441,13 +441,13 @@ export function MunicipalDashboard() {
                 </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                 <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-rose-700">
-                  ● {critCount} Critical
+                  ● {critCount} {t('Critical')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-800">
-                  ● {medCount} Med/High
+                  ● {medCount} {t('Med/High')}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-emerald-800">
-                  ● {lowCount} Low
+                  ● {lowCount} {t('Low')}
                 </span>
               </div>
             </div>
@@ -455,7 +455,7 @@ export function MunicipalDashboard() {
             <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 max-h-[360px] lg:max-h-none">
               {reports.length === 0 ? (
                 <p className="py-10 text-center text-xs text-slate-500">
-                  No grievances match current filters.
+                  {t('No grievances match current filters.')}
                 </p>
               ) : (
                 reports.map((rep) => (
@@ -529,7 +529,7 @@ export function MunicipalDashboard() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                   <Filter className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                  GIS Map Filters
+                  {t('GIS Map Filters')}
                 </span>
                 <button
                   type="button"
@@ -538,7 +538,7 @@ export function MunicipalDashboard() {
                   className="inline-flex items-center gap-1 rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] hover:bg-blue-100"
                 >
                   <Crosshair className="h-3 w-3" />
-                  Fit
+                  {t('Fit')}
                 </button>
               </div>
 
@@ -552,7 +552,7 @@ export function MunicipalDashboard() {
                   }}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800 focus:border-[#1D4ED8] focus:outline-none"
                 >
-                  <option value="All">All Departments</option>
+                  <option value="All">{t('All Departments')}</option>
                   {departments.map((d) => (
                     <option key={d} value={d}>
                       {d}
@@ -568,7 +568,7 @@ export function MunicipalDashboard() {
                   }}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800 focus:border-[#1D4ED8] focus:outline-none"
                 >
-                  <option value="All">All Wards</option>
+                  <option value="All">{t('All Wards')}</option>
                   {availableWards.map((w) => (
                     <option key={w} value={w}>
                       {w}
@@ -585,11 +585,11 @@ export function MunicipalDashboard() {
                     }}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800 focus:border-[#1D4ED8] focus:outline-none"
                   >
-                    <option value="All">Severity</option>
-                    <option value="Critical">Critical</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
+                    <option value="All">{t('Severity')}</option>
+                    <option value="Critical">{t('Critical')}</option>
+                    <option value="High">{t('High')}</option>
+                    <option value="Medium">{t('Medium')}</option>
+                    <option value="Low">{t('Low')}</option>
                   </select>
 
                   <select
@@ -600,10 +600,10 @@ export function MunicipalDashboard() {
                     }}
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800 focus:border-[#1D4ED8] focus:outline-none"
                   >
-                    <option value="All">Status</option>
+                    <option value="All">{t('Status')}</option>
                     {statuses.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {t(s)}
                       </option>
                     ))}
                   </select>
@@ -617,7 +617,7 @@ export function MunicipalDashboard() {
                   }}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-800 focus:border-[#1D4ED8] focus:outline-none"
                 >
-                  <option value="All">All Issue Classes</option>
+                  <option value="All">{t('All Issue Classes')}</option>
                   {classes.map((c) => (
                     <option key={c.id} value={String(c.id)}>
                       {c.name}
@@ -630,7 +630,7 @@ export function MunicipalDashboard() {
                   onClick={handleResetFilters}
                   className="w-full rounded-lg border border-slate-300 bg-slate-50 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-100"
                 >
-                  Reset All Filters
+                  {t('Reset All Filters')}
                 </button>
               </div>
             </div>
@@ -647,7 +647,7 @@ export function MunicipalDashboard() {
           {rightOpen && (
             <aside className="w-full lg:w-[305px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white p-3 space-y-3 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <span className="text-xs font-bold text-[#0B2545]">Telemetry &amp; SLA</span>
+                <span className="text-xs font-bold text-[#0B2545]">{t('Telemetry & SLA')}</span>
                 <button
                   type="button"
                   onClick={() => setRightOpen(false)}
@@ -662,10 +662,10 @@ export function MunicipalDashboard() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <Activity className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                    Incident Analytics
+                    {t('Incident Analytics')}
                   </h3>
                   <span className="text-[11px] font-bold text-emerald-700">
-                    {stats?.total ?? reports.length} total
+                    {stats?.total ?? reports.length} {t('total')}
                   </span>
                 </div>
                 <IncidentVelocityChart reports={reports} />
@@ -675,10 +675,10 @@ export function MunicipalDashboard() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <Wind className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                    Civic Resolution Index
+                    {t('Civic Resolution Index')}
                   </h3>
                   <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                    Live SLA
+                    {t('Live SLA')}
                   </span>
                 </div>
                 <ResolutionGauge
@@ -690,7 +690,7 @@ export function MunicipalDashboard() {
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
                 <h3 className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                  Infrastructure Health
+                  {t('Infrastructure Health')}
                 </h3>
                 <InfrastructureHealthCard reports={reports} stats={stats} />
               </div>
@@ -707,14 +707,14 @@ export function MunicipalDashboard() {
             <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-slate-500">Total Grievances</span>
+                  <span className="text-[11px] font-semibold text-slate-500">{t('Total Grievances')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-[#0B2545]">{stats.total}</p>
                 </div>
                 <ShieldCheck className="h-5 w-5 text-[#1D4ED8]" />
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-slate-500">Submitted</span>
+                  <span className="text-[11px] font-semibold text-slate-500">{t('Submitted')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-[#1D4ED8]">
                     {stats.byStatus['Submitted'] || 0}
                   </p>
@@ -723,7 +723,7 @@ export function MunicipalDashboard() {
               </div>
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-slate-500">Dispatched</span>
+                  <span className="text-[11px] font-semibold text-slate-500">{t('Dispatched')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-indigo-700">
                     {stats.byStatus['Crew Dispatched'] || 0}
                   </p>
@@ -732,14 +732,14 @@ export function MunicipalDashboard() {
               </div>
               <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-rose-700">Open Critical</span>
+                  <span className="text-[11px] font-semibold text-rose-700">{t('Open Critical')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-rose-700">{stats.criticalCount}</p>
                 </div>
                 <AlertTriangle className="h-5 w-5 text-rose-600" />
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-amber-800">Manual Review</span>
+                  <span className="text-[11px] font-semibold text-amber-800">{t('Manual Review')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-amber-800">
                     {stats.manualInspectionCount ?? 0}
                   </p>
@@ -748,7 +748,7 @@ export function MunicipalDashboard() {
               </div>
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-2xs flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold text-emerald-800">Resolved</span>
+                  <span className="text-[11px] font-semibold text-emerald-800">{t('Resolved')}</span>
                   <p className="mt-1 text-2xl font-extrabold text-emerald-700">
                     {stats.byStatus['Resolved'] || 0}
                   </p>
@@ -764,13 +764,13 @@ export function MunicipalDashboard() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-[#0B2545] flex items-center gap-1.5">
                   <Activity className="h-4 w-4 text-[#1D4ED8]" />
-                  Incident Analytics
+                  {t('Incident Analytics')}
                 </h3>
                 <span className="text-xs font-bold text-emerald-700">
-                  {stats?.total ?? reports.length} total
+                  {stats?.total ?? reports.length} {t('total')}
                 </span>
               </div>
-              <p className="text-xs text-slate-500">Severity &amp; resolution curve</p>
+              <p className="text-xs text-slate-500">{t('Severity & resolution curve')}</p>
               <IncidentVelocityChart reports={reports} />
             </div>
 
@@ -778,10 +778,10 @@ export function MunicipalDashboard() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-[#0B2545] flex items-center gap-1.5">
                   <Wind className="h-4 w-4 text-[#1D4ED8]" />
-                  Civic Resolution Index
+                  {t('Civic Resolution Index')}
                 </h3>
                 <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                  Live SLA
+                  {t('Live SLA')}
                 </span>
               </div>
               <ResolutionGauge
@@ -794,10 +794,10 @@ export function MunicipalDashboard() {
               <div>
                 <h3 className="text-sm font-bold text-[#0B2545] flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" />
-                  Infrastructure Health Prediction
+                  {t('Infrastructure Health Prediction')}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  AI-powered department risk &amp; health scores
+                  {t('AI-powered department risk & health scores')}
                 </p>
               </div>
               <InfrastructureHealthCard reports={reports} stats={stats} />
@@ -809,14 +809,14 @@ export function MunicipalDashboard() {
             <div className="border-b border-slate-200 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0B2545]">
-                  <Filter className="h-3.5 w-3.5" /> Filters:
+                  <Filter className="h-3.5 w-3.5" /> {t('Filters:')}
                 </span>
                 <select
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
                 >
-                  <option value="All">All Departments</option>
+                  <option value="All">{t('All Departments')}</option>
                   {departments.map((d) => (
                     <option key={d} value={d}>
                       {d}
@@ -828,7 +828,7 @@ export function MunicipalDashboard() {
                   onChange={(e) => setWardFilter(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
                 >
-                  <option value="All">All Wards</option>
+                  <option value="All">{t('All Wards')}</option>
                   {availableWards.map((w) => (
                     <option key={w} value={w}>
                       {w}
@@ -840,10 +840,10 @@ export function MunicipalDashboard() {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
                 >
-                  <option value="All">All Statuses</option>
+                  <option value="All">{t('All Statuses')}</option>
                   {statuses.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {t(s)}
                     </option>
                   ))}
                 </select>
@@ -852,18 +852,18 @@ export function MunicipalDashboard() {
                   onChange={(e) => setSeverityFilter(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
                 >
-                  <option value="All">All Severities</option>
-                  <option value="Critical">Critical</option>
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
+                  <option value="All">{t('All Severities')}</option>
+                  <option value="Critical">{t('Critical')}</option>
+                  <option value="High">{t('High')}</option>
+                  <option value="Medium">{t('Medium')}</option>
+                  <option value="Low">{t('Low')}</option>
                 </select>
                 <select
                   value={classFilter}
                   onChange={(e) => setClassFilter(e.target.value)}
                   className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 max-w-[200px]"
                 >
-                  <option value="All">All Issue Classes</option>
+                  <option value="All">{t('All Issue Classes')}</option>
                   {classes.map((c) => (
                     <option key={c.id} value={String(c.id)}>
                       {c.name}
@@ -876,20 +876,20 @@ export function MunicipalDashboard() {
                 onClick={handleResetFilters}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
               >
-                Reset Filters
+                {t('Reset Filters')}
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-200 bg-[#0B2545] text-[11px] uppercase tracking-wider text-white">
                   <tr>
-                    <th className="px-4 py-3">Ticket ID</th>
-                    <th className="px-4 py-3">Grievance Category</th>
-                    <th className="px-4 py-3">Location &amp; Ward</th>
-                    <th className="px-4 py-3">Department</th>
-                    <th className="px-4 py-3">Priority</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3">{t('Ticket ID')}</th>
+                    <th className="px-4 py-3">{t('Grievance Category')}</th>
+                    <th className="px-4 py-3">{t('Location & Ward')}</th>
+                    <th className="px-4 py-3">{t('Department')}</th>
+                    <th className="px-4 py-3">{t('Priority')}</th>
+                    <th className="px-4 py-3">{t('Status')}</th>
+                    <th className="px-4 py-3 text-right">{t('Action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -925,7 +925,7 @@ export function MunicipalDashboard() {
                           }}
                           className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-[#1D4ED8] hover:bg-blue-100"
                         >
-                          Inspect
+                          {t('Inspect')}
                         </button>
                       </td>
                     </tr>
@@ -1043,10 +1043,10 @@ export function MunicipalDashboard() {
             </div>
 
             <form onSubmit={handleSaveUpdate} className="space-y-4 border-t border-slate-200 pt-4">
-              <h3 className="text-sm font-extrabold text-[#0B2545]">Municipal Action &amp; Dispatch</h3>
+              <h3 className="text-sm font-extrabold text-[#0B2545]">{t('Municipal Action & Dispatch')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Update Status</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('Update Status')}</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as ReportStatus)}
@@ -1054,26 +1054,26 @@ export function MunicipalDashboard() {
                   >
                     {statuses.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {t(s)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Severity Level</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('Severity Level')}</label>
                   <select
                     value={editSeverity}
                     onChange={(e) => setEditSeverity(e.target.value as Severity)}
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
                   >
-                    <option value="Critical">Critical</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
+                    <option value="Critical">{t('Critical')}</option>
+                    <option value="High">{t('High')}</option>
+                    <option value="Medium">{t('Medium')}</option>
+                    <option value="Low">{t('Low')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Assign Field Crew</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">{t('Assign Field Crew')}</label>
                   <input
                     type="text"
                     value={editAssignedTo}
@@ -1201,7 +1201,7 @@ export function MunicipalDashboard() {
                   disabled={saving}
                   className="rounded-xl bg-[#0B2545] px-5 py-2 text-xs font-bold text-white hover:bg-[#133866] disabled:opacity-50"
                 >
-                  {saving ? 'Saving Update...' : 'Save Municipal Update'}
+                  {saving ? t('Saving Update...') : t('Save Municipal Update')}
                 </button>
               </div>
             </form>

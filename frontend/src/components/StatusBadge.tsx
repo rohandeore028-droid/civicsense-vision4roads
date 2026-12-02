@@ -1,6 +1,8 @@
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import type { ReportStatus, Severity } from '../types';
 
 export function StatusBadge({ status }: { status: ReportStatus }) {
+  const { t } = useUiPreferences();
   const styles: Record<ReportStatus, string> = {
     Submitted: 'bg-blue-50 text-blue-800 border-blue-200',
     'Under Review': 'bg-amber-50 text-amber-800 border-amber-200',
@@ -15,12 +17,13 @@ export function StatusBadge({ status }: { status: ReportStatus }) {
         styles[status] || styles.Submitted
       }`}
     >
-      {status}
+      {t(status)}
     </span>
   );
 }
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
+  const { t } = useUiPreferences();
   const styles: Record<Severity, string> = {
     Critical: 'bg-rose-600 text-white border-rose-700',
     High: 'bg-orange-600 text-white border-orange-700',
@@ -34,7 +37,7 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
         styles[severity] || styles.Medium
       }`}
     >
-      {severity}
+      {t(severity)}
     </span>
   );
 }

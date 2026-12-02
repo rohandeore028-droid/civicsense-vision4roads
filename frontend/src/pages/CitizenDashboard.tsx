@@ -51,10 +51,11 @@ const INDIAN_VOICE_LANGUAGES = [
 const PROCESS_STEPS = ['Submitted', 'Under Review', 'Crew Dispatched', 'Resolved'] as const;
 
 function StatusPipelineGraph({ status }: { status: CivicReport['status'] }) {
+  const { t } = useUiPreferences();
   if (status === 'Rejected') {
     return (
       <div className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-semibold text-rose-800">
-        Closed / Rejected by Municipal Authority
+        {t('Rejected')}
       </div>
     );
   }
@@ -94,7 +95,7 @@ function StatusPipelineGraph({ status }: { status: CivicReport['status'] }) {
                     : 'text-slate-400'
                 }`}
               >
-                {step}
+                {t(step)}
               </span>
             </div>
           );
@@ -514,13 +515,13 @@ export function CitizenDashboard() {
               {notifOpen && (
                 <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl z-40">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                    <span className="text-xs font-bold text-[#0B2545]">Grievance Status Updates</span>
+                    <span className="text-xs font-bold text-[#0B2545]">{t('Grievance Status Updates')}</span>
                     <button
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       className="text-[11px] font-medium text-slate-500 hover:text-slate-900"
                     >
-                      Close
+                      {t('Close')}
                     </button>
                   </div>
                   <div className="mt-2 space-y-2 max-h-56 overflow-y-auto">
@@ -542,7 +543,7 @@ export function CitizenDashboard() {
                       </button>
                     ))}
                     {reports.length === 0 && (
-                      <p className="py-3 text-center text-xs text-slate-500">No grievances yet</p>
+                      <p className="py-3 text-center text-xs text-slate-500">{t('No grievances yet')}</p>
                     )}
                   </div>
                 </div>
@@ -554,7 +555,7 @@ export function CitizenDashboard() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t('Sign Out')}</span>
             </button>
           </div>
         </div>
@@ -602,7 +603,7 @@ export function CitizenDashboard() {
                     reportFilter === 'all' ? 'bg-[#0B2545] text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  All ({reports.length})
+                  {t('All')} ({reports.length})
                 </button>
                 <button
                   type="button"
@@ -611,7 +612,7 @@ export function CitizenDashboard() {
                     reportFilter === 'active' ? 'bg-[#1D4ED8] text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Active ({activeCount})
+                  {t('Active')} ({activeCount})
                 </button>
                 <button
                   type="button"
@@ -620,21 +621,21 @@ export function CitizenDashboard() {
                     reportFilter === 'resolved' ? 'bg-[#15803D] text-white' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Done ({resolvedCount})
+                  {t('Done')} ({resolvedCount})
                 </button>
               </div>
             </div>
 
             <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 max-h-[360px] lg:max-h-none">
               {loadingReports ? (
-                <div className="py-10 text-center text-xs text-slate-500">Loading grievances...</div>
+                <div className="py-10 text-center text-xs text-slate-500">{t('Loading grievances...')}</div>
               ) : filteredReports.length === 0 ? (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center">
                   <ShieldAlert className="mx-auto h-7 w-7 text-slate-400 mb-2" />
                   <p className="text-xs font-semibold text-slate-700">
                     {reports.length === 0
-                      ? 'No grievances submitted yet'
-                      : 'No grievances in this filter'}
+                      ? t('No grievances submitted yet')
+                      : t('No grievances in this filter')}
                   </p>
                 </div>
               ) : (
@@ -711,7 +712,7 @@ export function CitizenDashboard() {
               className="hidden lg:inline-flex items-center gap-1 absolute left-3 bottom-12 z-[400] rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-[11px] font-bold text-[#0B2545] shadow-md backdrop-blur hover:border-[#1D4ED8]"
             >
               <PanelLeftOpen className="h-3.5 w-3.5" />
-              Show My Grievances
+              {t('Show My Grievances')}
             </button>
           )}
           {!rightOpen && (
@@ -721,14 +722,14 @@ export function CitizenDashboard() {
               className="hidden lg:inline-flex items-center gap-1 absolute right-3 bottom-12 z-[400] rounded-lg border border-slate-300 bg-white/95 px-2.5 py-1.5 text-[11px] font-bold text-[#0B2545] shadow-md backdrop-blur hover:border-[#EA580C]"
             >
               <PanelRightOpen className="h-3.5 w-3.5" />
-              Show Grievance Form
+              {t('Show Grievance Form')}
             </button>
           )}
 
           <div className="absolute left-3 top-3 z-[400] rounded-xl border border-slate-200 bg-white/95 p-3 backdrop-blur shadow-lg space-y-2 max-w-[240px]">
             <p className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
-              Grievance Pin Location
+              {t('Grievance Pin Location')}
             </p>
             <button
               type="button"
@@ -737,7 +738,7 @@ export function CitizenDashboard() {
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0B2545] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#133866] disabled:opacity-60"
             >
               <Navigation className={`h-3.5 w-3.5 ${locatingGps ? 'animate-pulse' : ''}`} />
-              {locatingGps ? 'Locating...' : 'Get My GPS Location'}
+              {locatingGps ? t('Locating...') : t('Get My GPS Location')}
             </button>
             {coordinates && (
               <p className="text-[10px] font-mono font-semibold text-[#1D4ED8]">
@@ -783,7 +784,7 @@ export function CitizenDashboard() {
                 }`}
               >
                 {step1Done ? <Check className="h-3 w-3" /> : <span>1.</span>}
-                Photo
+                {t('Photo')}
               </div>
               <div
                 className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 ${
@@ -793,7 +794,7 @@ export function CitizenDashboard() {
                 }`}
               >
                 {step2Done ? <Check className="h-3 w-3" /> : <span>2.</span>}
-                Location
+                {t('Location')}
               </div>
               <div
                 className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 ${
@@ -803,7 +804,7 @@ export function CitizenDashboard() {
                 }`}
               >
                 {step3Done ? <Check className="h-3 w-3" /> : <span>3.</span>}
-                Notes
+                {t('Notes')}
               </div>
             </div>
 
@@ -842,7 +843,7 @@ export function CitizenDashboard() {
               {/* STEP 1: Photo Capture / Drag-Drop / Upload */}
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0B2545]">1. Issue Photo *</span>
+                  <span className="text-xs font-bold text-[#0B2545]">{t('1. Issue Photo *')}</span>
                   {detectionResult && (
                     <button
                       type="button"
@@ -850,7 +851,7 @@ export function CitizenDashboard() {
                       className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-600 hover:text-rose-800"
                     >
                       <Trash2 className="h-3 w-3" />
-                      Remove
+                      {t('Remove')}
                     </button>
                   )}
                 </div>
@@ -862,7 +863,7 @@ export function CitizenDashboard() {
                     className="flex items-center justify-center gap-1.5 rounded-lg bg-[#0B2545] px-3 py-2 text-xs font-bold text-white hover:bg-[#133866] transition"
                   >
                     {cameraOpen ? <X className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
-                    {cameraOpen ? 'Close' : 'Live Photo'}
+                    {cameraOpen ? t('Close') : t('Live Photo')}
                   </button>
                   <button
                     type="button"
@@ -870,7 +871,7 @@ export function CitizenDashboard() {
                     className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#0B2545] hover:bg-slate-100 transition"
                   >
                     <Upload className="h-3.5 w-3.5" />
-                    Upload
+                    {t('Upload')}
                   </button>
                   <input
                     ref={fileInputRef}
@@ -907,7 +908,7 @@ export function CitizenDashboard() {
                 {analyzing && (
                   <div className="rounded-lg border border-slate-200 bg-white py-6 text-center">
                     <RefreshCw className="mx-auto h-5 w-5 animate-spin text-[#1D4ED8] mb-1.5" />
-                    <p className="text-[11px] font-semibold text-[#0B2545]">Analyzing photo with AI...</p>
+                    <p className="text-[11px] font-semibold text-[#0B2545]">{t('Analyzing photo with AI...')}</p>
                   </div>
                 )}
 
@@ -938,7 +939,7 @@ export function CitizenDashboard() {
                   >
                     <Camera className="mx-auto h-6 w-6 text-slate-400 mb-1.5" />
                     <p className="text-[11px] font-medium text-slate-600">
-                      Drag &amp; drop a photo here, or click to browse
+                      {t('Drag & drop a photo here, or click to browse')}
                     </p>
                   </div>
                 )}
@@ -947,7 +948,7 @@ export function CitizenDashboard() {
               {/* STEP 2: Location & Ward */}
               <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0B2545]">2. Location &amp; Ward *</span>
+                  <span className="text-xs font-bold text-[#0B2545]">{t('2. Location & Ward *')}</span>
                   <button
                     type="button"
                     onClick={handleUseGps}
@@ -955,7 +956,7 @@ export function CitizenDashboard() {
                     className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1D4ED8] hover:underline"
                   >
                     <Navigation className={`h-3 w-3 ${locatingGps ? 'animate-pulse' : ''}`} />
-                    {locatingGps ? 'Locating...' : 'Auto GPS'}
+                    {locatingGps ? t('Locating...') : t('Auto GPS')}
                   </button>
                 </div>
 
@@ -980,7 +981,7 @@ export function CitizenDashboard() {
               {/* STEP 3: Voice / Text Description */}
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#0B2545]">3. Description</span>
+                  <span className="text-xs font-bold text-[#0B2545]">{t('3. Description')}</span>
                   <div className="flex items-center gap-1.5">
                     <select
                       value={voiceLang}
@@ -1003,7 +1004,7 @@ export function CitizenDashboard() {
                       }`}
                     >
                       {listening ? <MicOff className="h-3 w-3" /> : <Mic className="h-3 w-3" />}
-                      {listening ? 'Stop' : 'Speak'}
+                      {listening ? t('Stop') : t('Speak')}
                     </button>
                   </div>
                 </div>
@@ -1041,12 +1042,12 @@ export function CitizenDashboard() {
               >
                 <Send className="h-3.5 w-3.5" />
                 {submitting
-                  ? 'Submitting Grievance...'
+                  ? t('Submitting Grievance...')
                   : !detectionResult
-                  ? 'Upload Photo to Submit Grievance'
+                  ? t('Upload Photo to Submit Grievance')
                   : !location.trim()
-                  ? 'Add Location to Submit Grievance'
-                  : 'Submit Official Grievance'}
+                  ? t('Add Location to Submit Grievance')
+                  : t('Submit Official Grievance')}
               </button>
             </form>
           </aside>

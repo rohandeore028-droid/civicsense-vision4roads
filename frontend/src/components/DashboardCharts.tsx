@@ -1,3 +1,4 @@
+import { useUiPreferences } from '../context/UiPreferencesContext';
 import type { CivicReport, MunicipalStats } from '../types';
 
 export function IncidentVelocityChart({ reports }: { reports: CivicReport[] }) {
@@ -60,6 +61,7 @@ export function ResolutionGauge({
   resolved: number;
   total: number;
 }) {
+  const { t } = useUiPreferences();
   const pct = total > 0 ? Math.round((resolved / total) * 100) : 100;
   const r = 44;
   const halfCirc = Math.PI * r;
@@ -88,7 +90,7 @@ export function ResolutionGauge({
         </svg>
         <div className="absolute inset-x-0 bottom-1 flex flex-col items-center">
           <span className="text-2xl font-extrabold text-[#0B2545] leading-none">{pct}%</span>
-          <span className="text-[10px] font-medium text-slate-500 mt-1">SLA Index</span>
+          <span className="text-[10px] font-medium text-slate-500 mt-1">{t('SLA Index')}</span>
         </div>
       </div>
     </div>
@@ -102,6 +104,7 @@ export function InfrastructureHealthCard({
   reports: CivicReport[];
   stats: MunicipalStats | null;
 }) {
+  const { t } = useUiPreferences();
   const roadsOpen = reports.filter(
     (r) => r.department === 'Roads & Highways' && r.status !== 'Resolved'
   ).length;
@@ -146,7 +149,7 @@ export function InfrastructureHealthCard({
         <div key={row.title} className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <div>
-              <p className="font-semibold text-[#0B2545]">{row.title}</p>
+              <p className="font-semibold text-[#0B2545]">{t(row.title)}</p>
               <p className="text-[10px] text-slate-500">{row.sub}</p>
             </div>
             <span className="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1D4ED8]">
