@@ -32,11 +32,13 @@ const TILE_LAYERS = {
 
 interface LocationPickerMapProps {
   coordinates: { lat: number; lng: number } | null;
+  zoomTrigger?: number;
   onSelectCoordinates: (lat: number, lng: number) => void;
 }
 
 export function LocationPickerMap({
   coordinates,
+  zoomTrigger = 0,
   onSelectCoordinates,
 }: LocationPickerMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -76,8 +78,10 @@ export function LocationPickerMap({
       map.invalidateSize();
     });
     ro.observe(containerRef.current);
+    const initTimer = window.setTimeout(() => map.invalidateSize(), 150);
 
     return () => {
+      window.clearTimeout(initTimer);
       ro.disconnect();
       map.remove();
       mapRef.current = null;
@@ -105,7 +109,7 @@ export function LocationPickerMap({
     const pos: [number, number] = [coordinates.lat, coordinates.lng];
     if (!markerRef.current) {
       const marker = L.marker(pos, {
-        icon: createPinIcon('#22D3EE', 32),
+        icon: createPinIcon('#EA580C', 32),
         draggable: true,
       }).addTo(map);
 
@@ -115,12 +119,16 @@ export function LocationPickerMap({
       });
 
       markerRef.current = marker;
+      map.setView(pos, Math.max(map.getZoom(), 16), { animate: true });
     } else {
       markerRef.current.setLatLng(pos);
+      if (zoomTrigger > 0) {
+        map.setView(pos, Math.max(map.getZoom(), 16), { animate: true });
+      } else {
+        map.panTo(pos, { animate: true });
+      }
     }
-
-    map.setView(pos, Math.max(map.getZoom(), 16), { animate: true });
-  }, [coordinates?.lat, coordinates?.lng]);
+  }, [coordinates?.lat, coordinates?.lng, zoomTrigger]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#060D17]">

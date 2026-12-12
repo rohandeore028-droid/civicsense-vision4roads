@@ -200,6 +200,11 @@ export const api = {
       `/api/geocode?lat=${lat}&lng=${lng}`
     ),
 
+  searchLocation: (q: string) =>
+    request<{
+      results: Array<{ lat: number; lng: number; location: string; ward: string }>;
+    }>(`/api/geocode/search?q=${encodeURIComponent(q)}`),
+
   getIpLocation: () =>
     request<{ lat: number; lng: number; location: string; ward: string; source: string }>(
       '/api/ip-location'

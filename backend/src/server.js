@@ -329,14 +329,90 @@ app.get('/api/geocode', authMiddleware, async (req, res) => {
   }
 });
 
+app.get('/api/geocode/search', authMiddleware, async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (q.length < 2) {
+    return res.status(400).json({ error: 'Search query must be at least 2 characters' });
+  }
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=5&addressdetails=1`;
+    const geoRes = await fetch(url, {
+      headers: { 'User-Agent': 'Vision4Roads-CivicApp/1.0' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!geoRes.ok) throw new Error('Search unavailable');
+    const list = await geoRes.json();
+    const results = (Array.isArray(list) ? list : []).map((item) => {
+      const lat = Number(Number(item.lat).toFixed(6));
+      const lng = Number(Number(item.lon).toFixed(6));
+      const addr = item.address || {};
+      const wardLocality =
+        addr.suburb ||
+        addr.neighbourhood ||
+        addr.quarter ||
+        addr.city_district ||
+        addr.village ||
+        addr.town ||
+        addr.city ||
+        '';
+      const cityName = addr.city || addr.town || addr.state_district || '';
+      const ward = wardLocality
+        ? cityName && wardLocality.toLowerCase() !== cityName.toLowerCase()
+          ? `${wardLocality} Ward (${cityName})`
+          : `${wardLocality} Municipal Ward`
+        : `Nearest Ward (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
+      return {
+        lat,
+        lng,
+        location: item.display_name,
+        ward,
+      };
+    });
+    return res.json({ results });
+  } catch {
+    return res.status(502).json({ error: 'Location search service temporarily unavailable' });
+  }
+});
+
 app.post('/api/nlp/analyze-description', authMiddleware, (req, res) => {
   const { text = '' } = req.body || {};
   return res.json(analyzeIndianDescription(text));
 });
 
-app.get('/api/ip-location', authMiddleware, async (_req, res) => {
+app.get('/api/ip-location', authMiddleware, async (req, res) => {
+  // Prefer Vercel edge geolocation headers when deployed on Vercel
+  const vLat = Number(req.headers['x-vercel-ip-latitude']);
+  const vLng = Number(req.headers['x-vercel-ip-longitude']);
+  if (Number.isFinite(vLat) && Number.isFinite(vLng) && (vLat !== 0 || vLng !== 0)) {
+    const vCity = decodeURIComponent(String(req.headers['x-vercel-ip-city'] || '')).trim();
+    const vRegion = decodeURIComponent(
+      String(req.headers['x-vercel-ip-country-region'] || '')
+    ).trim();
+    const loc = [vCity, vRegion].filter(Boolean).join(', ');
+    return res.json({
+      lat: Number(vLat.toFixed(6)),
+      lng: Number(vLng.toFixed(6)),
+      location: loc || `${vLat.toFixed(5)}, ${vLng.toFixed(5)}`,
+      ward: vCity ? `${vCity} Municipal Ward` : `Nearest Ward (${vLat.toFixed(3)}, ${vLng.toFixed(3)})`,
+      source: 'vercel-edge',
+    });
+  }
+
+  // Forward client IP instead of using server's own IP
+  const rawFwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const isPrivateIp =
+    !rawFwd ||
+    rawFwd === '127.0.0.1' ||
+    rawFwd === '::1' ||
+    rawFwd.startsWith('10.') ||
+    rawFwd.startsWith('192.168.');
+  const targetIp = isPrivateIp ? '' : rawFwd;
+
   try {
-    const r = await fetch('http://ip-api.com/json/?fields=status,lat,lon,city,regionName,zip', {
+    const url = targetIp
+      ? `http://ip-api.com/json/${encodeURIComponent(targetIp)}?fields=status,lat,lon,city,regionName,zip`
+      : 'http://ip-api.com/json/?fields=status,lat,lon,city,regionName,zip';
+    const r = await fetch(url, {
       signal: AbortSignal.timeout(2500),
     });
     const d = await r.json();
@@ -346,7 +422,7 @@ app.get('/api/ip-location', authMiddleware, async (_req, res) => {
         lat: Number(d.lat.toFixed(6)),
         lng: Number(d.lon.toFixed(6)),
         location: loc || `${d.lat}, ${d.lon}`,
-        ward: d.city || '',
+        ward: d.city ? `${d.city} Municipal Ward` : '',
         source: 'ip',
       });
     }
@@ -355,7 +431,8 @@ app.get('/api/ip-location', authMiddleware, async (_req, res) => {
   }
 
   try {
-    const r2 = await fetch('https://ipapi.co/json/', {
+    const backupUrl = targetIp ? `https://ipapi.co/${encodeURIComponent(targetIp)}/json/` : 'https://ipapi.co/json/';
+    const r2 = await fetch(backupUrl, {
       headers: { 'User-Agent': 'Vision4Roads-CivicApp/1.0' },
       signal: AbortSignal.timeout(4500),
     });

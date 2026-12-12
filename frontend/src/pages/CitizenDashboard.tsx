@@ -18,6 +18,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   RefreshCw,
+  Search,
   Send,
   ShieldAlert,
   Trash2,
@@ -134,7 +135,14 @@ export function CitizenDashboard() {
     lng: number;
     accuracy?: number;
   } | null>(null);
+  const [mapZoomTrigger, setMapZoomTrigger] = useState(0);
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [placeResults, setPlaceResults] = useState<
+    Array<{ lat: number; lng: number; location: string; ward: string }>
+  >([]);
+  const [searchingPlace, setSearchingPlace] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
+  const geoSeqRef = useRef(0);
   const [description, setDescription] = useState('');
   const [voiceLang, setVoiceLang] = useState('en-IN');
   const [listening, setListening] = useState(false);
@@ -301,11 +309,13 @@ export function CitizenDashboard() {
   };
 
   const handleManualPinSelect = async (lat: number, lng: number) => {
+    const seq = ++geoSeqRef.current;
     setCoordinates({ lat, lng });
     setLocation(`${lat}, ${lng}`);
     setWard(`Nearest Ward (${lat.toFixed(3)}, ${lng.toFixed(3)})`);
     try {
       const geo = await api.reverseGeocode(lat, lng);
+      if (seq !== geoSeqRef.current) return;
       if (geo.location) setLocation(geo.location);
       if (geo.ward) setWard(geo.ward);
     } catch {
@@ -313,22 +323,80 @@ export function CitizenDashboard() {
     }
   };
 
+  const handlePlaceSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = placeQuery.trim();
+    if (q.length < 2) return;
+    setSearchingPlace(true);
+    setDetectError(null);
+    try {
+      const res = await api.searchLocation(q);
+      setPlaceResults(res.results || []);
+      if (!res.results || res.results.length === 0) {
+        setDetectError('No matching street or landmark found. Try a broader area name.');
+      }
+    } catch {
+      setDetectError('Place search is temporarily unavailable. Click on the map to pin.');
+    } finally {
+      setSearchingPlace(false);
+    }
+  };
+
+  const handleSelectSearchResult = (item: {
+    lat: number;
+    lng: number;
+    location: string;
+    ward: string;
+  }) => {
+    geoSeqRef.current++;
+    setCoordinates({ lat: item.lat, lng: item.lng });
+    setMapZoomTrigger((n) => n + 1);
+    setLocation(item.location);
+    setWard(item.ward);
+    setPlaceResults([]);
+    setPlaceQuery('');
+  };
+
   const handleUseGps = async () => {
+    const seq = ++geoSeqRef.current;
     setLocatingGps(true);
     setDetectError(null);
+    setPlaceResults([]);
+
+    const applyPosition = async (lat: number, lng: number, accuracy?: number) => {
+      if (seq !== geoSeqRef.current) return;
+      setCoordinates({ lat, lng, accuracy });
+      setMapZoomTrigger((n) => n + 1);
+      setLocation(`${lat}, ${lng}`);
+      setWard(`Nearest Ward (${lat.toFixed(3)}, ${lng.toFixed(3)})`);
+      try {
+        const geo = await api.reverseGeocode(lat, lng);
+        if (seq !== geoSeqRef.current) return;
+        if (geo.location) setLocation(geo.location);
+        if (geo.ward) setWard(geo.ward);
+      } catch {
+        // Keep lat, lng fallback
+      } finally {
+        if (seq === geoSeqRef.current) setLocatingGps(false);
+      }
+    };
 
     const fallbackToIp = async () => {
       try {
         const ipGeo = await api.getIpLocation();
+        if (seq !== geoSeqRef.current) return;
         setCoordinates({ lat: ipGeo.lat, lng: ipGeo.lng });
+        setMapZoomTrigger((n) => n + 1);
         setLocation(ipGeo.location);
         if (ipGeo.ward) setWard(ipGeo.ward);
       } catch {
-        setDetectError(
-          'Unable to detect location automatically. Click on the map or type your street.'
-        );
+        if (seq === geoSeqRef.current) {
+          setDetectError(
+            'Unable to detect location automatically. Search your street or click on the map.'
+          );
+        }
       } finally {
-        setLocatingGps(false);
+        if (seq === geoSeqRef.current) setLocatingGps(false);
       }
     };
 
@@ -337,30 +405,36 @@ export function CitizenDashboard() {
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        const accuracy = Math.round(pos.coords.accuracy);
-        setCoordinates({ lat, lng, accuracy });
-        setLocation(`${lat}, ${lng}`);
-        setWard(`Nearest Ward (${lat.toFixed(3)}, ${lng.toFixed(3)})`);
+    const getPos = (opts: PositionOptions) =>
+      new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, opts)
+      );
 
-        try {
-          const geo = await api.reverseGeocode(lat, lng);
-          if (geo.location) setLocation(geo.location);
-          if (geo.ward) setWard(geo.ward);
-        } catch {
-          // Keep lat, lng fallback
-        } finally {
-          setLocatingGps(false);
-        }
-      },
-      async () => {
+    try {
+      const pos = await getPos({ enableHighAccuracy: true, maximumAge: 15000, timeout: 8000 });
+      await applyPosition(
+        Number(pos.coords.latitude.toFixed(6)),
+        Number(pos.coords.longitude.toFixed(6)),
+        Math.round(pos.coords.accuracy)
+      );
+    } catch (err: any) {
+      // If user explicitly denied permission (code 1), skip straight to IP fallback
+      if (err?.code === 1) {
         await fallbackToIp();
-      },
-      { enableHighAccuracy: true, maximumAge: 15000, timeout: 4500 }
-    );
+        return;
+      }
+      // Otherwise retry with standard accuracy (Wi-Fi/network) before falling back to IP
+      try {
+        const pos2 = await getPos({ enableHighAccuracy: false, maximumAge: 60000, timeout: 6000 });
+        await applyPosition(
+          Number(pos2.coords.latitude.toFixed(6)),
+          Number(pos2.coords.longitude.toFixed(6)),
+          Math.round(pos2.coords.accuracy)
+        );
+      } catch {
+        await fallbackToIp();
+      }
+    }
   };
 
   const toggleVoiceInput = () => {
@@ -644,9 +718,6 @@ export function CitizenDashboard() {
                     key={rep.id}
                     onClick={() => {
                       setSelectedReport(rep);
-                      if (rep.coordinates) {
-                        setCoordinates(rep.coordinates);
-                      }
                     }}
                     className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3 space-y-2.5 shadow-2xs hover:border-[#1D4ED8] hover:shadow-sm transition"
                   >
@@ -726,7 +797,7 @@ export function CitizenDashboard() {
             </button>
           )}
 
-          <div className="absolute left-3 top-3 z-[400] rounded-xl border border-slate-200 bg-white/95 p-3 backdrop-blur shadow-lg space-y-2 max-w-[240px]">
+          <div className="absolute left-3 top-3 z-[400] rounded-xl border border-slate-200 bg-white/95 p-3 backdrop-blur shadow-lg space-y-2 w-[260px]">
             <p className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
               {t('Grievance Pin Location')}
@@ -740,6 +811,42 @@ export function CitizenDashboard() {
               <Navigation className={`h-3.5 w-3.5 ${locatingGps ? 'animate-pulse' : ''}`} />
               {locatingGps ? t('Locating...') : t('Get My GPS Location')}
             </button>
+
+            <form onSubmit={handlePlaceSearch} className="flex gap-1">
+              <div className="relative flex-1">
+                <Search className="absolute left-2 top-2 h-3 w-3 text-slate-400" />
+                <input
+                  type="text"
+                  value={placeQuery}
+                  onChange={(e) => setPlaceQuery(e.target.value)}
+                  placeholder="Search street / area..."
+                  className="w-full rounded-lg border border-slate-300 bg-white pl-6 pr-2 py-1 text-[11px] text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={searchingPlace}
+                className="rounded-lg bg-[#1D4ED8] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-blue-700 disabled:opacity-60"
+              >
+                {searchingPlace ? '...' : 'Go'}
+              </button>
+            </form>
+
+            {placeResults.length > 0 && (
+              <div className="max-h-36 overflow-y-auto rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
+                {placeResults.map((item, idx) => (
+                  <button
+                    key={`${item.lat}-${item.lng}-${idx}`}
+                    type="button"
+                    onClick={() => handleSelectSearchResult(item)}
+                    className="w-full text-left px-2 py-1.5 text-[10px] text-slate-700 hover:bg-blue-50"
+                  >
+                    <p className="font-semibold text-[#0B2545] line-clamp-2">{item.location}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {coordinates && (
               <p className="text-[10px] font-mono font-semibold text-[#1D4ED8]">
                 {coordinates.lat}, {coordinates.lng}
@@ -750,6 +857,7 @@ export function CitizenDashboard() {
 
           <LocationPickerMap
             coordinates={coordinates}
+            zoomTrigger={mapZoomTrigger}
             onSelectCoordinates={handleManualPinSelect}
           />
         </section>
