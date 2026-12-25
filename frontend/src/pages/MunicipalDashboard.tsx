@@ -159,18 +159,31 @@ export function MunicipalDashboard() {
 
   const startCamera = async () => {
     setCameraError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Live camera requires HTTPS or localhost. Use Upload Photo instead.');
+      return;
+    }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
       streamRef.current = stream;
       setCameraOpen(true);
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
         }
-      }, 50);
+      }, 60);
     } catch {
       setCameraError('Camera permission denied or no camera found. Use Upload Photo instead.');
     }
@@ -192,9 +205,13 @@ export function MunicipalDashboard() {
   const captureFromCamera = () => {
     if (!videoRef.current) return;
     const video = videoRef.current;
+    if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+      setCameraError('Camera is still starting up. Please wait a second and tap Capture again.');
+      return;
+    }
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -203,10 +220,12 @@ export function MunicipalDashboard() {
         if (blob) {
           stopCamera();
           handleUploadResolvedBlob(blob, `resolved_${Date.now()}.jpg`);
+        } else {
+          setCameraError('Could not capture photo from camera. Use Upload instead.');
         }
       },
       'image/jpeg',
-      0.9
+      0.88
     );
   };
 
@@ -1128,7 +1147,6 @@ export function MunicipalDashboard() {
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
-                      capture="environment"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) handleUploadResolvedBlob(f, f.name);

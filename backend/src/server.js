@@ -562,6 +562,15 @@ app.post('/api/detect', authMiddleware, upload.single('image'), async (req, res)
       uploadImageToSupabase(imagePath, req.file.filename),
     ]);
 
+    let finalImageUrl = imageUrl;
+    if (cloudImageUrl) {
+      finalImageUrl = cloudImageUrl;
+    } else if (IS_VERCEL) {
+      const buf = fs.readFileSync(imagePath);
+      const mime = req.file.mimetype || 'image/jpeg';
+      finalImageUrl = `data:${mime};base64,${buf.toString('base64')}`;
+    }
+
     const enrichedDetections = (parsed.detections || []).map((det) => {
       const meta = CIVIC_CLASSES[det.class_id] || {
         id: det.class_id,
@@ -583,7 +592,7 @@ app.post('/api/detect', authMiddleware, upload.single('image'), async (req, res)
     const top = enrichedDetections[0] || null;
 
     return res.json({
-      imageUrl: IS_VERCEL && cloudImageUrl ? cloudImageUrl : imageUrl,
+      imageUrl: finalImageUrl,
       cloudImageUrl: cloudImageUrl || null,
       mode: parsed.mode,
       modelFile: parsed.model_file || 'civic_10cls_best.pt',
@@ -763,6 +772,7 @@ app.post('/api/reports', authMiddleware, (req, res) => {
     department: meta.department,
     detections,
     imageUrl: imageUrl || null,
+    cloudImageUrl: typeof imageUrl === 'string' && imageUrl.startsWith('http') ? imageUrl : null,
     location: String(location).trim(),
     ward: String(ward).trim(),
     coordinates,
@@ -793,8 +803,16 @@ app.post(
       return res.status(400).json({ error: 'Please capture or upload a resolution photo' });
     }
     const cloudUrl = await uploadImageToSupabase(req.file.path, req.file.filename);
+    let finalUrl = `/uploads/${req.file.filename}`;
+    if (cloudUrl) {
+      finalUrl = cloudUrl;
+    } else if (IS_VERCEL) {
+      const buf = fs.readFileSync(req.file.path);
+      const mime = req.file.mimetype || 'image/jpeg';
+      finalUrl = `data:${mime};base64,${buf.toString('base64')}`;
+    }
     return res.json({
-      imageUrl: `/uploads/${req.file.filename}`,
+      imageUrl: finalUrl,
       cloudImageUrl: cloudUrl || null,
     });
   }
@@ -867,6 +885,26 @@ app.get('/api/stats', authMiddleware, requireRole('municipal'), (_req, res) => {
     byDepartment,
     byClass,
   });
+});
+
+app.use((err, _req, res, _next) => {
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'Image is too large (max 15 MB). Please choose a smaller photo.' });
+  }
+  return res.status(500).json({ error: err?.message || 'Internal server error' });
+});
+
+app.use((err, _req, res, next) => {
+  if (!err) return next();
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({
+      error:
+        err.code === 'LIMIT_FILE_SIZE'
+          ? 'Image is too large (max 15 MB). Please choose a smaller photo.'
+          : `Upload error: ${err.message}`,
+    });
+  }
+  return res.status(500).json({ error: err.message || 'Server error' });
 });
 
 if (fs.existsSync(FRONTEND_DIST)) {

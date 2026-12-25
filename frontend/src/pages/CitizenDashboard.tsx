@@ -202,21 +202,36 @@ export function CitizenDashboard() {
 
   const startCamera = async () => {
     setCameraError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(
+        'Live camera requires HTTPS or localhost. Please use the Upload button to choose or take a photo.'
+      );
+      return;
+    }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
       streamRef.current = stream;
       setCameraOpen(true);
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
         }
-      }, 50);
+      }, 60);
     } catch {
       setCameraError(
-        'Camera permission denied or no camera detected. You can upload or drop a photo instead.'
+        'Camera permission denied or no camera detected. You can use Upload or drag & drop a photo instead.'
       );
     }
   };
@@ -224,9 +239,13 @@ export function CitizenDashboard() {
   const captureFromCamera = () => {
     if (!videoRef.current) return;
     const video = videoRef.current;
+    if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+      setCameraError('Camera is still starting up. Please wait a second and tap Capture again.');
+      return;
+    }
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -235,10 +254,12 @@ export function CitizenDashboard() {
         if (blob) {
           stopCamera();
           handleAnalyzeBlob(blob, `camera_${Date.now()}.jpg`);
+        } else {
+          setCameraError('Could not capture photo from camera. Please try Upload instead.');
         }
       },
       'image/jpeg',
-      0.92
+      0.88
     );
   };
 
@@ -248,21 +269,23 @@ export function CitizenDashboard() {
       const objUrl = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(objUrl);
-        if (img.width <= maxDim && img.height <= maxDim) {
+        const needsResize = img.width > maxDim || img.height > maxDim;
+        const needsCompress = file.size > 1.5 * 1024 * 1024 || file.type !== 'image/jpeg';
+        if (!needsResize && !needsCompress) {
           resolve(file);
           return;
         }
-        const scale = Math.min(maxDim / img.width, maxDim / img.height);
+        const scale = needsResize ? Math.min(maxDim / img.width, maxDim / img.height) : 1;
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         if (!ctx) {
           resolve(file);
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', 0.88);
+        canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', 0.84);
       };
       img.onerror = () => {
         URL.revokeObjectURL(objUrl);
@@ -985,7 +1008,6 @@ export function CitizenDashboard() {
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    capture="environment"
                     onChange={handleFileChange}
                     className="hidden"
                   />
