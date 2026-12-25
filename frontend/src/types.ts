@@ -34,6 +34,7 @@ export type ReportStatus =
 
 export interface DetectionResponse {
   imageUrl: string;
+  imageHash?: string;
   mode: 'yolo' | 'fallback' | 'cloud-manual' | 'manual-fallback';
   modelFile: string;
   note?: string | null;
@@ -75,6 +76,8 @@ export interface CivicReport {
   department: string;
   detections: Detection[];
   imageUrl: string | null;
+  imageHash?: string | null;
+  reportCount?: number;
   location: string;
   ward: string;
   coordinates?: { lat: number; lng: number } | null;

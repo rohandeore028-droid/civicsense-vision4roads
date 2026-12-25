@@ -485,7 +485,14 @@ export function MunicipalDashboard() {
                     className="w-full text-left rounded-xl border border-slate-200 bg-white p-3 hover:border-[#1D4ED8] hover:shadow-xs transition group space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <SeverityBadge severity={rep.severity} />
+                      <div className="flex items-center gap-1.5">
+                        <SeverityBadge severity={rep.severity} />
+                        {(rep.reportCount ?? 1) > 1 && (
+                          <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-800">
+                            +{rep.reportCount} reports
+                          </span>
+                        )}
+                      </div>
                       <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
                         <Clock className="h-3 w-3" />
                         {timeAgo(rep.createdAt)}
@@ -918,7 +925,16 @@ export function MunicipalDashboard() {
                       onClick={() => openInspector(rep)}
                       className="cursor-pointer hover:bg-blue-50/50"
                     >
-                      <td className="px-4 py-3 font-mono font-bold text-[#1D4ED8]">{rep.id}</td>
+                      <td className="px-4 py-3 font-mono font-bold text-[#1D4ED8]">
+                        <div className="flex items-center gap-1.5">
+                          <span>{rep.id}</span>
+                          {(rep.reportCount ?? 1) > 1 && (
+                            <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-sans text-[9px] font-bold text-amber-800">
+                              +{rep.reportCount}
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-4 py-3 font-bold text-[#0B2545]">{rep.primaryClassName}</td>
                       <td className="px-4 py-3 text-slate-700">
                         {rep.location} · <span className="text-slate-500">{rep.ward}</span>

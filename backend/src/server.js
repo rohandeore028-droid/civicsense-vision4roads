@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { loadDb, saveDb } from './db.js';
@@ -603,12 +604,13 @@ app.post('/api/detect', authMiddleware, upload.single('image'), async (req, res)
     ]);
 
     let finalImageUrl = imageUrl;
+    const rawBuf = fs.readFileSync(imagePath);
+    const imageHash = crypto.createHash('sha256').update(rawBuf).digest('hex');
     if (cloudImageUrl) {
       finalImageUrl = cloudImageUrl;
     } else if (IS_VERCEL) {
-      const buf = fs.readFileSync(imagePath);
       const mime = req.file.mimetype || 'image/jpeg';
-      finalImageUrl = `data:${mime};base64,${buf.toString('base64')}`;
+      finalImageUrl = `data:${mime};base64,${rawBuf.toString('base64')}`;
     }
 
     const enrichedDetections = (parsed.detections || []).map((det) => {
@@ -634,6 +636,7 @@ app.post('/api/detect', authMiddleware, upload.single('image'), async (req, res)
     return res.json({
       imageUrl: finalImageUrl,
       cloudImageUrl: cloudImageUrl || null,
+      imageHash,
       mode: parsed.mode,
       modelFile: parsed.model_file || 'civic_10cls_best.pt',
       note: parsed.note || null,
@@ -724,6 +727,27 @@ app.get('/api/reports', authMiddleware, (req, res) => {
   return res.json({ reports });
 });
 
+function distanceMeters(a, b) {
+  if (!a || !b || !Number.isFinite(a.lat) || !Number.isFinite(b.lat)) return Infinity;
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const x =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(a.lat)) *
+      Math.cos(toRad(b.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+function normalizeLocText(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
 app.post('/api/reports', authMiddleware, (req, res) => {
   const {
     primaryClassId,
@@ -731,6 +755,7 @@ app.post('/api/reports', authMiddleware, (req, res) => {
     confidence,
     detections = [],
     imageUrl,
+    imageHash = null,
     location,
     ward = 'Ward 14 - Indiranagar',
     coordinates = null,
@@ -784,13 +809,47 @@ app.post('/api/reports', authMiddleware, (req, res) => {
   const meta = CIVIC_CLASSES[clsId] || CIVIC_CLASSES[-1];
 
   const db = loadDb();
+  const now = new Date().toISOString();
+  const normLoc = normalizeLocText(location);
+
+  // Duplicate detection: same uploaded photo hash from the same location -> +1 to existing open ticket
+  const duplicate = imageHash
+    ? db.reports.find((r) => {
+        if (r.status === 'Resolved' || r.status === 'Rejected') return false;
+        if (!r.imageHash || r.imageHash !== imageHash) return false;
+        const sameText = normLoc && normalizeLocText(r.location) === normLoc;
+        const nearCoords =
+          coordinates && r.coordinates && distanceMeters(coordinates, r.coordinates) <= 200;
+        return Boolean(sameText || nearCoords);
+      })
+    : null;
+
+  if (duplicate) {
+    duplicate.reportCount = (duplicate.reportCount || 1) + 1;
+    if (!Array.isArray(duplicate.upvotedBy)) {
+      duplicate.upvotedBy = duplicate.citizenId ? [duplicate.citizenId] : [];
+    }
+    if (!duplicate.upvotedBy.includes(req.user.id)) {
+      duplicate.upvotedBy.push(req.user.id);
+    }
+    duplicate.priorityScore = Math.min(100, (duplicate.priorityScore || 50) + 5);
+    duplicate.updatedAt = now;
+    saveDb(db);
+    syncReportToSupabase(duplicate);
+
+    return res.status(200).json({
+      report: duplicate,
+      duplicateMerged: true,
+      message: `Duplicate photo & location detected! Added +1 to existing ticket ${duplicate.id} (total reports: ${duplicate.reportCount}).`,
+    });
+  }
+
   const citizenRecord = db.users.find((u) => u.id === req.user.id);
   const maxNum = db.reports.reduce((max, r) => {
     const n = Number(String(r.id).split('-').pop());
     return Number.isFinite(n) && n > max ? n : max;
   }, 1000);
   const nextNum = maxNum + 1;
-  const now = new Date().toISOString();
   const conf = clsId === -1 ? rawConf : rawConf || 0.85;
 
   const { priorityScore, severity } = computePriority({
@@ -817,6 +876,9 @@ app.post('/api/reports', authMiddleware, (req, res) => {
     department: meta.department,
     detections,
     imageUrl: imageUrl || null,
+    imageHash: imageHash || null,
+    reportCount: 1,
+    upvotedBy: [req.user.id],
     cloudImageUrl: typeof imageUrl === 'string' && imageUrl.startsWith('http') ? imageUrl : null,
     location: String(location).trim(),
     ward: String(ward).trim(),

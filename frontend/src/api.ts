@@ -158,13 +158,14 @@ export const api = {
     confidence: number;
     detections: DetectionResponse['detections'];
     imageUrl: string;
+    imageHash?: string;
     location: string;
     ward: string;
     coordinates?: { lat: number; lng: number } | null;
     description: string;
     modelMode: string;
   }) =>
-    request<{ report: CivicReport }>('/api/reports', {
+    request<{ report: CivicReport; duplicateMerged?: boolean; message?: string }>('/api/reports', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

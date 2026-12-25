@@ -152,6 +152,7 @@ export function CitizenDashboard() {
   const recognitionRef = useRef<any>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedReport, setSubmittedReport] = useState<CivicReport | null>(null);
+  const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
 
   const loadData = async (silent = false) => {
     if (!silent) setLoadingReports(true);
@@ -519,6 +520,7 @@ export function CitizenDashboard() {
         confidence: detectionResult.recommended ? topDet?.confidence || 0.85 : 0,
         detections: detectionResult.detections,
         imageUrl: detectionResult.imageUrl,
+        imageHash: detectionResult.imageHash,
         location,
         ward,
         coordinates,
@@ -527,7 +529,21 @@ export function CitizenDashboard() {
       });
 
       setSubmittedReport(res.report);
-      setReports((prev) => [res.report, ...prev]);
+      if (res.duplicateMerged) {
+        setDuplicateNotice(
+          res.message ||
+            `Duplicate detected! Added +1 to ${res.report.id} (total reports: ${res.report.reportCount ?? 2}).`
+        );
+        setReports((prev) => {
+          const exists = prev.some((r) => r.id === res.report.id);
+          return exists
+            ? prev.map((r) => (r.id === res.report.id ? res.report : r))
+            : [res.report, ...prev];
+        });
+      } else {
+        setDuplicateNotice(null);
+        setReports((prev) => [res.report, ...prev]);
+      }
       setDetectionResult(null);
       setLocation('');
       setDescription('');
@@ -772,9 +788,16 @@ export function CitizenDashboard() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-[10px] font-bold text-[#1D4ED8]">
-                          {rep.id}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-[10px] font-bold text-[#1D4ED8]">
+                            {rep.id}
+                          </span>
+                          {(rep.reportCount ?? 1) > 1 && (
+                            <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-800">
+                              +{rep.reportCount} reports
+                            </span>
+                          )}
+                        </div>
                         <h3 className="text-xs font-bold text-[#0B2545]">{rep.primaryClassName}</h3>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -980,20 +1003,42 @@ export function CitizenDashboard() {
             </div>
 
             {submittedReport && (
-              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs space-y-1">
+              <div
+                className={`rounded-xl border p-3 text-xs space-y-1 ${
+                  duplicateNotice
+                    ? 'border-amber-300 bg-amber-50'
+                    : 'border-emerald-300 bg-emerald-50'
+                }`}
+              >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-900">
-                    Ticket Registered: {submittedReport.id}
+                  <span
+                    className={`font-bold ${
+                      duplicateNotice ? 'text-amber-900' : 'text-emerald-900'
+                    }`}
+                  >
+                    {duplicateNotice
+                      ? `Duplicate Merged (+1): ${submittedReport.id}`
+                      : `Ticket Registered: ${submittedReport.id}`}
                   </span>
                   <button
-                    onClick={() => setSubmittedReport(null)}
-                    className="text-[10px] font-semibold text-emerald-700 underline"
+                    onClick={() => {
+                      setSubmittedReport(null);
+                      setDuplicateNotice(null);
+                    }}
+                    className={`text-[10px] font-semibold underline ${
+                      duplicateNotice ? 'text-amber-800' : 'text-emerald-700'
+                    }`}
                   >
                     Dismiss
                   </button>
                 </div>
-                <p className="text-[11px] text-emerald-800">
-                  Routed to {submittedReport.ward} · {submittedReport.department}
+                <p
+                  className={`text-[11px] ${
+                    duplicateNotice ? 'text-amber-800' : 'text-emerald-800'
+                  }`}
+                >
+                  {duplicateNotice ||
+                    `Routed to ${submittedReport.ward} · ${submittedReport.department}`}
                 </p>
               </div>
             )}
