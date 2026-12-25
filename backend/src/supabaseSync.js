@@ -21,6 +21,18 @@ export function isSupabaseEnabled() {
   return getClient() !== null;
 }
 
+export async function pingSupabase() {
+  const client = getClient();
+  if (!client) return { ok: false, reason: 'not_configured' };
+  try {
+    const { error } = await client.from('reports').select('id').limit(1);
+    if (error) return { ok: false, reason: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'fetch_failed' };
+  }
+}
+
 function toDbUserRow(u) {
   return {
     id: u.id,

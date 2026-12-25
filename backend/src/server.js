@@ -19,6 +19,7 @@ import {
 import { analyzeIndianDescription, inferClassFromText } from './nlp.js';
 import {
   isSupabaseEnabled,
+  pingSupabase,
   syncInitialDataWithSupabase,
   syncReportToSupabase,
   syncUserToSupabase,
@@ -206,6 +207,15 @@ app.get('/api/health', (_req, res) => {
     modelFile: 'civic_10cls_best.pt',
     supabaseConnected: isSupabaseEnabled(),
     localStore: 'backend/data/db.json',
+  });
+});
+
+app.get('/api/keepalive', async (_req, res) => {
+  const result = await pingSupabase();
+  return res.status(result.ok ? 200 : 503).json({
+    status: result.ok ? 'awake' : 'degraded',
+    supabase: result,
+    timestamp: new Date().toISOString(),
   });
 });
 
@@ -723,11 +733,16 @@ app.post('/api/reports', authMiddleware, (req, res) => {
     clsId = -1;
     classificationSource = 'conflict_manual';
   } else if (clsId !== -1 && !nlpClass && nlp.tags.length > 0) {
-    // Citizen described a civic problem outside the AI's detected class (e.g. WATERLOGGING vs Garbage)
-    const visionName = CIVIC_CLASSES[clsId]?.name || primaryClassName || `Class ${clsId}`;
-    conflictNote = `Photo AI detected "${visionName}" (${Math.round(rawConf * 100)}%), but description indicates "${nlp.tags.join(', ')}". Routed to Others & Manual Inspection.`;
-    clsId = -1;
-    classificationSource = 'conflict_manual';
+    // Only flag a conflict for issue-type tags, not generic context like "Traffic Disruption" or "Urgent Attention"
+    const conflictingTags = nlp.tags.filter(
+      (tag) => tag !== 'Traffic Disruption' && tag !== 'Urgent Attention'
+    );
+    if (conflictingTags.length > 0) {
+      const visionName = CIVIC_CLASSES[clsId]?.name || primaryClassName || `Class ${clsId}`;
+      conflictNote = `Photo AI detected "${visionName}" (${Math.round(rawConf * 100)}%), but description indicates "${conflictingTags.join(', ')}". Routed to Others & Manual Inspection.`;
+      clsId = -1;
+      classificationSource = 'conflict_manual';
+    }
   } else if (clsId !== -1 && !nlpClass && rawConf < 0.6 && String(description || '').trim().length >= 4) {
     // Low-confidence AI detection (< 60%) with a citizen description that doesn't confirm it -> Manual Inspection
     const visionName = CIVIC_CLASSES[clsId]?.name || primaryClassName || `Class ${clsId}`;
