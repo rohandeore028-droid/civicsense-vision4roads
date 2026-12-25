@@ -34,7 +34,7 @@ export type ReportStatus =
 
 export interface DetectionResponse {
   imageUrl: string;
-  mode: 'yolo' | 'fallback';
+  mode: 'yolo' | 'fallback' | 'cloud-manual' | 'manual-fallback';
   modelFile: string;
   note?: string | null;
   imageWidth: number;

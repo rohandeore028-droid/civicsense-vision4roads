@@ -30,6 +30,7 @@ import { useAuth } from '../context/AuthContext';
 import { useUiPreferences } from '../context/UiPreferencesContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { LocationPickerMap } from '../components/CivicMaps';
+import { DetectionOverlay } from '../components/DetectionOverlay';
 import { GovTopBar } from '../components/GovTopBar';
 import { StatusBadge } from '../components/StatusBadge';
 import type { CivicReport, DetectionResponse, NlpAnalysis } from '../types';
@@ -1043,12 +1044,42 @@ export function CitizenDashboard() {
                 )}
 
                 {!analyzing && detectionResult && (
-                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                    <img
-                      src={detectionResult.imageUrl}
-                      alt="Uploaded civic issue"
-                      className="block w-full max-h-40 object-contain mx-auto"
-                    />
+                  <div className="space-y-2">
+                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      {detectionResult.detections.length > 0 ? (
+                        <DetectionOverlay
+                          imageUrl={detectionResult.imageUrl}
+                          detections={detectionResult.detections}
+                        />
+                      ) : (
+                        <img
+                          src={detectionResult.imageUrl}
+                          alt="Uploaded civic issue"
+                          className="block w-full max-h-44 object-contain mx-auto"
+                        />
+                      )}
+                    </div>
+                    {detectionResult.recommended ? (
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] text-emerald-900">
+                        <span className="font-bold">
+                          AI Detected: {detectionResult.recommended.className}
+                        </span>{' '}
+                        <span className="font-mono text-emerald-700">
+                          ({Math.round(detectionResult.recommended.confidence * 100)}%)
+                        </span>
+                        <p className="text-[10px] text-emerald-800 mt-0.5">
+                          Dept: {detectionResult.recommended.department} · Severity:{' '}
+                          {detectionResult.recommended.severity}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[10px] text-amber-900">
+                        {detectionResult.mode === 'cloud-manual'
+                          ? 'Cloud mode: YOLO model runs locally on http://localhost:5000 (or via YOLO_API_URL). Please add a short description below (e.g. "fallen tree", "pothole") so it auto-routes.'
+                          : detectionResult.note ||
+                            'No hazard detected automatically. Add a short description below so it routes to the right department.'}
+                      </div>
+                    )}
                   </div>
                 )}
 

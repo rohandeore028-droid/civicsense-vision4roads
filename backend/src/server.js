@@ -555,20 +555,49 @@ app.post('/api/detect', authMiddleware, upload.single('image'), async (req, res)
   const imageUrl = `/uploads/${req.file.filename}`;
 
   try {
+    const runDetection = async () => {
+      const remoteYoloUrl = process.env.YOLO_API_URL?.trim();
+      if (remoteYoloUrl) {
+        try {
+          const buf = fs.readFileSync(imagePath);
+          const form = new FormData();
+          form.append(
+            'image',
+            new Blob([buf], { type: req.file.mimetype || 'image/jpeg' }),
+            req.file.filename
+          );
+          const r = await fetch(`${remoteYoloUrl.replace(/\/$/, '')}/detect`, {
+            method: 'POST',
+            body: form,
+            signal: AbortSignal.timeout(25000),
+          });
+          if (!r.ok) throw new Error(`Remote YOLO returned ${r.status}`);
+          return await r.json();
+        } catch (err) {
+          console.error('[Remote YOLO error]', err?.message || err);
+        }
+      }
+      if (IS_VERCEL) {
+        return {
+          mode: 'cloud-manual',
+          model_file: 'civic_10cls_best.pt',
+          note: 'Vercel cannot run Python/PyTorch YOLO directly. Set YOLO_API_URL or run on http://localhost:5000 for live AI bounding boxes.',
+          detections: [],
+        };
+      }
+      return runYoloDetection(imagePath).catch((err) => {
+        console.error('[Local YOLO error]', err?.message || err);
+        return {
+          mode: 'manual-fallback',
+          model_file: 'civic_10cls_best.pt',
+          note: `Local YOLO error: ${err?.message || 'unavailable'}. Routed for manual inspection.`,
+          detections: [],
+        };
+      });
+    };
+
     const [parsed, cloudImageUrl] = await Promise.all([
-      IS_VERCEL
-        ? Promise.resolve({
-            mode: 'cloud-manual',
-            model_file: 'civic_10cls_best.pt',
-            note: 'Serverless cloud mode: routed via description NLP + manual municipal review.',
-            detections: [],
-          })
-        : runYoloDetection(imagePath).catch(() => ({
-            mode: 'manual-fallback',
-            model_file: 'civic_10cls_best.pt',
-            note: 'Local YOLO unavailable; routed for manual inspection.',
-            detections: [],
-          })),
+      runDetection(),
       uploadImageToSupabase(imagePath, req.file.filename),
     ]);
 
