@@ -193,6 +193,11 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  deleteReport: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/api/reports/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
   getStats: () => request<MunicipalStats>('/api/stats'),
 
   reverseGeocode: (lat: number, lng: number) =>

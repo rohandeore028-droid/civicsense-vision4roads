@@ -108,6 +108,28 @@ export async function syncReportToSupabase(report) {
   }
 }
 
+export async function deleteReportFromSupabase(reportId, filenames = []) {
+  const client = getClient();
+  if (!client) return;
+  try {
+    const { error } = await client.from('reports').delete().eq('id', reportId);
+    if (error) console.error('[Supabase report delete]', error.message);
+  } catch (err) {
+    console.error('[Supabase report delete]', err.message);
+  }
+
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'civic-images';
+  const cleanNames = filenames.filter(Boolean);
+  if (cleanNames.length > 0) {
+    try {
+      const { error } = await client.storage.from(bucket).remove(cleanNames);
+      if (error) console.error('[Supabase storage remove]', error.message);
+    } catch (err) {
+      console.error('[Supabase storage remove]', err.message);
+    }
+  }
+}
+
 export async function uploadImageToSupabase(localFilePath, filename) {
   const client = getClient();
   if (!client) return null;

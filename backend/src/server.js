@@ -18,6 +18,7 @@ import {
 } from './constants.js';
 import { analyzeIndianDescription, inferClassFromText } from './nlp.js';
 import {
+  deleteReportFromSupabase,
   isSupabaseEnabled,
   pingSupabase,
   syncInitialDataWithSupabase,
@@ -896,6 +897,45 @@ app.patch('/api/reports/:id', authMiddleware, requireRole('municipal'), (req, re
   syncReportToSupabase(updated);
 
   return res.json({ report: updated });
+});
+
+app.delete('/api/reports/:id', authMiddleware, async (req, res) => {
+  const { id } = req.params;
+  const db = loadDb();
+  const idx = db.reports.findIndex((r) => r.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Report not found' });
+  }
+
+  const report = db.reports[idx];
+  if (req.user.role !== 'municipal' && report.citizenId !== req.user.id) {
+    return res.status(403).json({ error: 'You can only delete your own uploaded reports' });
+  }
+
+  db.reports.splice(idx, 1);
+  saveDb(db);
+
+  // Extract filenames for local and Supabase cleanup
+  const candidates = [report.imageUrl, report.cloudImageUrl, report.resolvedImageUrl].filter(
+    (u) => typeof u === 'string' && !u.startsWith('data:')
+  );
+  const storageFilenames = [];
+  for (const urlStr of candidates) {
+    const base = path.basename(urlStr.split('?')[0]);
+    if (!base) continue;
+    storageFilenames.push(base);
+    if (urlStr.startsWith('/uploads/')) {
+      const localPath = path.join(UPLOADS_DIR, base);
+      try {
+        if (fs.existsSync(localPath)) fs.unlinkSync(localPath);
+      } catch {
+        // ignore local delete errors
+      }
+    }
+  }
+
+  deleteReportFromSupabase(id, [...new Set(storageFilenames)]);
+  return res.json({ deleted: true, id });
 });
 
 app.get('/api/stats', authMiddleware, requireRole('municipal'), (_req, res) => {

@@ -114,6 +114,7 @@ export function CitizenDashboard() {
   const [loadingReports, setLoadingReports] = useState(true);
   const [reportFilter, setReportFilter] = useState<'all' | 'active' | 'resolved'>('all');
   const [selectedReport, setSelectedReport] = useState<CivicReport | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -538,6 +539,30 @@ export function CitizenDashboard() {
     }
   };
 
+  const handleDeleteReport = async (rep: CivicReport) => {
+    const confirmed = window.confirm(
+      `Delete report ${rep.id} (${rep.primaryClassName}) and its uploaded photo? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(rep.id);
+    setDetectError(null);
+    try {
+      await api.deleteReport(rep.id);
+      setReports((prev) => prev.filter((r) => r.id !== rep.id));
+      if (selectedReport?.id === rep.id) {
+        setSelectedReport(null);
+      }
+      if (submittedReport?.id === rep.id) {
+        setSubmittedReport(null);
+      }
+    } catch (err) {
+      setDetectError(err instanceof Error ? err.message : 'Failed to delete report');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const resolvedCount = reports.filter((r) => r.status === 'Resolved').length;
   const activeCount = reports.filter((r) => r.status !== 'Resolved' && r.status !== 'Rejected').length;
   const filteredReports = reports.filter((r) => {
@@ -752,7 +777,21 @@ export function CitizenDashboard() {
                         </span>
                         <h3 className="text-xs font-bold text-[#0B2545]">{rep.primaryClassName}</h3>
                       </div>
-                      <StatusBadge status={rep.status} />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <StatusBadge status={rep.status} />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteReport(rep);
+                          }}
+                          disabled={deletingId === rep.id}
+                          title="Delete this uploaded report & photo"
+                          className="rounded-md border border-rose-200 bg-rose-50 p-1 text-rose-600 hover:bg-rose-100 hover:text-rose-800 disabled:opacity-50 transition"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
 
                     {rep.imageUrl && (
@@ -1288,6 +1327,25 @@ export function CitizenDashboard() {
                   {selectedReport.municipalNotes}
                 </p>
               )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => handleDeleteReport(selectedReport)}
+                disabled={deletingId === selectedReport.id}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {deletingId === selectedReport.id ? 'Deleting...' : 'Delete Report & Photo'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedReport(null)}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {t('Close')}
+              </button>
             </div>
           </div>
         </div>
